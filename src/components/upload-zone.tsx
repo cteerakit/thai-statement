@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { detectPdfPassword } from "@/lib/parse/pdf-password";
+import { csvBlob } from "@/lib/export/csv";
+import { ParseError } from "@/lib/parse/types";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -13,10 +14,6 @@ import {
 } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { PreviewDictionary, UploadDictionary } from "@/i18n/types";
-import {
-  CONVERT_API_HEADER,
-  CONVERT_API_HEADER_VALUE,
-} from "@/lib/security/api";
 import { cn } from "@/lib/utils";
 import type { OutputTablePreset } from "@/lib/export/output-preset";
 import type { StatementRow } from "@/lib/parse/types";
@@ -43,7 +40,7 @@ type UploadZoneProps = {
 
 export function UploadZone({ dict, previewDict }: UploadZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const passwordDetectGen = useRef(0);
+  const generation = useRef(0);
   const [file, setFile] = useState<File | null>(null);
   const [bank, setBank] = useState<BankOption>("auto");
   const [format, setFormat] = useState<FormatOption>("csv");
@@ -51,7 +48,7 @@ export function UploadZone({ dict, previewDict }: UploadZoneProps) {
     useState<ColumnPresetOption>("withdrawal_deposit");
   const [password, setPassword] = useState("");
   const [needsPassword, setNeedsPassword] = useState(false);
-  const [checkingPassword, setCheckingPassword] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rows, setRows] = useState<StatementRow[] | null>(null);
@@ -59,33 +56,16 @@ export function UploadZone({ dict, previewDict }: UploadZoneProps) {
   const [meta, setMeta] = useState<ConvertMeta | null>(null);
 
   const selectFile = useCallback(
-    async (f: File) => {
-      const gen = ++passwordDetectGen.current;
+    (f: File) => {
+      ++generation.current;
       setFile(f);
       setError(null);
       setRows(null);
       setMeta(null);
+      setWarnings([]);
       setPassword("");
       setNeedsPassword(false);
-      setCheckingPassword(true);
-
-      try {
-        const buffer = await f.arrayBuffer();
-        if (gen !== passwordDetectGen.current) return;
-
-        const state = await detectPdfPassword(new Uint8Array(buffer));
-        if (gen !== passwordDetectGen.current) return;
-
-        if (state === "required") {
-          setNeedsPassword(true);
-        }
-      } catch {
-        // Fall back to server-side detection on convert.
-      } finally {
-        if (gen === passwordDetectGen.current) {
-          setCheckingPassword(false);
-        }
-      }
+      setLoading(false);
     },
     [],
   );
@@ -117,63 +97,42 @@ export function UploadZone({ dict, previewDict }: UploadZoneProps) {
     setLoading(true);
     setError(null);
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("bank", bank);
-    formData.append("format", downloadFormat ? downloadFormat : "json");
-    formData.append("columnPreset", columnPreset);
-    if (password) {
-      formData.append("password", password);
-    }
-
+    const current = generation.current;
     try {
-      const res = await fetch("/api/convert", {
-        method: "POST",
-        headers: {
-          [CONVERT_API_HEADER]: CONVERT_API_HEADER_VALUE,
-        },
-        body: formData,
-      });
-
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        if (body.code === "PDF_PASSWORD_REQUIRED") {
-          setNeedsPassword(true);
-          setError(dict.errorPasswordRequired);
-          return;
-        }
-        if (body.code === "PDF_PASSWORD_INVALID") {
-          setNeedsPassword(true);
-          setError(body.error ?? dict.errorPasswordInvalid);
-          return;
-        }
-        setError(body.error ?? dict.errorConversion);
-        return;
+      let parsedRows = rows;
+      if (!parsedRows) {
+        const { parseBrowserStatement } = await import("@/lib/parse/browser");
+        const result = await parseBrowserStatement(file, bank, password);
+        if (current !== generation.current) return;
+        parsedRows = result.rows;
+        setRows(parsedRows);
+        setWarnings(result.warnings);
+        setMeta({ ...result.metadata, bank: result.detectedBank, confidence: result.confidence, rowCount: parsedRows.length });
       }
-
       if (downloadFormat) {
-        const blob = await res.blob();
+        const blob = downloadFormat === "csv"
+          ? csvBlob(parsedRows, columnPreset)
+          : new Blob([await (await import("@/lib/export/xlsx")).rowsToXlsxBuffer(parsedRows, columnPreset)], {
+              type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            });
+        if (current !== generation.current) return;
         const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download =
-          downloadFormat === "xlsx" ? "statement.xlsx" : "statement.csv";
-        a.click();
-        URL.revokeObjectURL(url);
-        return;
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `statement.${downloadFormat}`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
-
-      const data = await res.json();
-      setRows(data.rows);
-      setWarnings(data.warnings ?? []);
-      setMeta(data.meta);
-      if (data.meta?.columnPreset) {
-        setColumnPreset(data.meta.columnPreset as ColumnPresetOption);
+    } catch (cause) {
+      if (current !== generation.current) return;
+      if (cause instanceof ParseError && (cause.code === "PDF_PASSWORD_REQUIRED" || cause.code === "PDF_PASSWORD_INVALID")) {
+        setNeedsPassword(true);
+        setError(cause.code === "PDF_PASSWORD_REQUIRED" ? dict.errorPasswordRequired : dict.errorPasswordInvalid);
+      } else {
+        setError(cause instanceof ParseError ? cause.message : dict.errorConversion);
       }
-    } catch {
-      setError(dict.errorNetwork);
     } finally {
-      setLoading(false);
+      if (current === generation.current) setLoading(false);
     }
   };
 
@@ -211,7 +170,8 @@ export function UploadZone({ dict, previewDict }: UploadZoneProps) {
           <Label htmlFor="bank">{dict.bank}</Label>
           <Select
             value={bank}
-            onValueChange={(v) => setBank(v as BankOption)}
+            disabled={loading}
+            onValueChange={(v) => { setBank(v as BankOption); setRows(null); setMeta(null); setWarnings([]); }}
             items={[
               { value: "auto", label: dict.autoDetect },
               { value: "scb", label: "SCB" },
@@ -285,7 +245,8 @@ export function UploadZone({ dict, previewDict }: UploadZoneProps) {
             type="password"
             autoComplete="off"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            disabled={loading}
+            onChange={(e) => { setPassword(e.target.value); setRows(null); setMeta(null); setWarnings([]); }}
             placeholder={dict.pdfPassword}
             className={cn(
               "flex h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm transition-colors outline-none",
@@ -306,14 +267,14 @@ export function UploadZone({ dict, previewDict }: UploadZoneProps) {
       <div className="flex flex-wrap gap-3">
         <Button
           onClick={() => convert()}
-          disabled={loading || checkingPassword || !file}
+          disabled={loading || !file}
         >
           {loading ? dict.processing : dict.preview}
         </Button>
         <Button
           variant="secondary"
           onClick={() => convert(format)}
-          disabled={loading || checkingPassword || !file}
+          disabled={loading || !file}
         >
           {dict.download} {format.toUpperCase()}
         </Button>

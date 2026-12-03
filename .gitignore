@@ -42,3 +42,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/public/pdfjs/
+/.react-router/
+
+/cloudflare/.cloudflare/
+/cloudflare/dist/
+/cloudflare/node_modules/

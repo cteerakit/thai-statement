@@ -12,7 +12,7 @@ export const dictionary = {
   },
   footer: {
     processed:
-      "PDFs are processed in memory and discarded.",
+      "PDFs are processed in your browser.",
     privacy: "Privacy",
     terms: "Terms",
     feedback: "Feedback",
@@ -28,7 +28,7 @@ export const dictionary = {
       "Supports text-based PDFs up to 10 MB, including password-protected files. Scanned/image PDFs are not supported yet.",
     featurePrivateTitle: "Private by default",
     featurePrivateBody:
-      "Your PDF is processed in server memory only and is never stored.",
+      "Your PDF is processed in your browser and is never stored.",
     featureColumnsTitle: "Standard columns",
     featureColumnsBody:
       "Date, description, withdrawal, deposit, balance, and reference.",
@@ -76,11 +76,11 @@ export const dictionary = {
   privacy: {
     title: "Privacy Policy",
     metaDescription:
-      "How Thai Statement handles your PDFs: processed in server memory only, never stored, with no account required.",
+      "How Thai Statement handles your PDFs: processed in your browser, never stored, with no account required.",
     updated: "Last updated: May 2026",
     collectTitle: "What we collect",
     collectBody:
-      "We process your PDF in server memory only to extract transactions. We do not store the PDF file or require an account.",
+      "We process your PDF in your browser to extract transactions. We do not store the PDF file or require an account.",
     notTitle: "What we do not do",
     notSell: "We do not sell your data.",
     notAds: "We do not use your statements for advertising.",

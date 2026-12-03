@@ -8,7 +8,7 @@ type PdfJsModule = typeof import("pdfjs-dist/legacy/build/pdf.mjs");
 
 let pdfjsReady: Promise<PdfJsModule> | null = null;
 
-/** Resolve pdfjs-dist root via package.json (works when traced on Vercel). */
+/** Resolve pdfjs-dist root via package.json. */
 export function resolvePdfjsDistRoot(): string {
   return path.dirname(require.resolve("pdfjs-dist/package.json"));
 }
@@ -29,7 +29,7 @@ export type PdfjsDocumentOptions = {
   useWasm: false;
 };
 
-/** Paths and flags for pdf.js in Node / Vercel serverless. */
+/** Paths and flags for pdf.js in Node. */
 export function getPdfjsNodeDocumentOptions(): PdfjsDocumentOptions {
   return {
     standardFontDataUrl: pdfjsAssetDir("standard_fonts"),
@@ -58,7 +58,7 @@ export function getPdfjsNodeDocumentOptionsFallback(): Pick<
 /**
  * Load pdf.js for server-side parsing.
  * Pre-imports the worker module so Node uses globalThis.pdfjsWorker instead of
- * dynamic-importing workerSrc (which breaks on Vercel when paths differ).
+ * dynamic-importing workerSrc.
  */
 export function loadPdfJs(): Promise<PdfJsModule> {
   if (!pdfjsReady) {

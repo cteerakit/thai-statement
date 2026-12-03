@@ -6,7 +6,5 @@ declare module "pdfjs-dist/legacy/build/pdf.worker.mjs" {
   export const WorkerMessageHandler: unknown;
 }
 
-declare global {
-  // eslint-disable-next-line no-var
-  var pdfjsWorker: { WorkerMessageHandler: unknown } | undefined;
-}
+// eslint-disable-next-line no-var
+declare var pdfjsWorker: { WorkerMessageHandler: unknown } | undefined;

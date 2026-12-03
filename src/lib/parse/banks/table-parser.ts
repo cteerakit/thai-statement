@@ -34,9 +34,6 @@ const BROUGHT_FORWARD_LINE =
 
 const KBANK_OPENING_LINE = /ยอดยกมา/i;
 
-const KBANK_TXN_BALANCE_MARKERS =
-  /ถอนเงิน\s*\/\s*ฝากเงิน|ยอดคงเหลือ/i;
-
 const SKIP_LINE =
   /^(page|หน้า|total|ยอดรวม|opening|closing| carried forward|สรุป)/i;
 
@@ -161,7 +158,7 @@ function parseWithdrawalDepositBalanceColumns(
   columns: string[],
   previousBalance: number | null,
 ): { debit: number | null; credit: number | null; balance: number | null } {
-  let withdrawal = positiveAmount(columns[columns.length - 3] ?? "");
+  const withdrawal = positiveAmount(columns[columns.length - 3] ?? "");
   let deposit = positiveAmount(columns[columns.length - 2] ?? "");
   let balance = parseAmount(columns[columns.length - 1] ?? "");
 
