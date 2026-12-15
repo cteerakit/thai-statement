@@ -1,4 +1,5 @@
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import type { Locale } from "@/i18n/config";
 import { LOGO_SRC, PRODUCT_NAME } from "@/i18n/brand";
 import type { Dictionary } from "@/i18n/types";
@@ -27,8 +28,9 @@ export function SiteHeader({ locale, dict, pathname }: SiteHeaderProps) {
           />
           <span aria-hidden="true">{PRODUCT_NAME}</span>
         </a>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex items-center gap-1 text-sm">
           <LocaleSwitcher pathname={pathname} locale={locale} label={dict.language} />
+          <ThemeSwitcher dict={dict.theme} />
         </nav>
       </div>
     </header>

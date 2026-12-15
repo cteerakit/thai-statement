@@ -14,11 +14,22 @@ export function PrivacyContent({ dict }: { dict: Dictionary }) {
       <ul>
         <li>{t.notSell}</li>
         <li>{t.notAds}</li>
-        <li>{t.notScanned}</li>
       </ul>
 
-      <h2>{t.limitsTitle}</h2>
-      <p>{t.limitsBody}</p>
+      <h2>{t.servicesTitle}</h2>
+      <ul>
+        <li>
+          {t.servicesAds}{" "}
+          <a href="https://policies.google.com/technologies/partner-sites" className="underline">
+            {t.servicesAdsLink}
+          </a>
+        </li>
+        <li>{t.servicesFeedback}</li>
+        <li>{t.servicesHosting}</li>
+      </ul>
+
+      <h2>{t.storageTitle}</h2>
+      <p>{t.storageBody}</p>
 
       <h2>{t.contactTitle}</h2>
       <p>{t.contactBody}</p>

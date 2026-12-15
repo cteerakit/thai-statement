@@ -1,5 +1,7 @@
 import { Badge } from "@/components/ui/badge";
-import { formatMessage } from "@/i18n/format";
+import { bankPages, bankPageSection } from "@/i18n/bank-pages";
+import type { Locale } from "@/i18n/config";
+import { localizedPath } from "@/i18n/locale-path";
 import { cn } from "@/lib/utils";
 
 const SUPPORTED_BANKS = [
@@ -10,19 +12,25 @@ const SUPPORTED_BANKS = [
 
 type SupportedBankBadgeProps = {
   bank: (typeof SUPPORTED_BANKS)[number];
-  bankLogoAlt: string;
+  locale: Locale;
   className?: string;
 };
 
 function SupportedBankBadge({
   bank,
-  bankLogoAlt,
+  locale,
   className,
 }: SupportedBankBadgeProps) {
   return (
     <Badge
       variant="secondary"
       className={cn("h-auto gap-1.5 py-1 pl-1 pr-2.5", className)}
+      render={
+        <a
+          href={localizedPath(locale, `/${bankPageSection(bank.id)}`)}
+          title={bankPages[locale][bank.id].linkLabel}
+        />
+      }
     >
       <span
         className="flex size-5 shrink-0 items-center justify-center rounded-sm"
@@ -30,22 +38,22 @@ function SupportedBankBadge({
       >
         <img
           src={`/logos/banks/${bank.id}.svg`}
-          alt={formatMessage(bankLogoAlt, { bank: bank.label })}
+          alt=""
           width={14}
           height={14}
           className="size-3.5 object-contain"
         />
       </span>
-      <span aria-hidden="true">{bank.label}</span>
+      <span>{bank.label}</span>
     </Badge>
   );
 }
 
 export function SupportedBankBadges({
-  bankLogoAlt,
+  locale,
   className,
 }: {
-  bankLogoAlt: string;
+  locale: Locale;
   className?: string;
 }) {
   return (
@@ -54,7 +62,7 @@ export function SupportedBankBadges({
         <SupportedBankBadge
           key={bank.id}
           bank={bank}
-          bankLogoAlt={bankLogoAlt}
+          locale={locale}
         />
       ))}
     </div>

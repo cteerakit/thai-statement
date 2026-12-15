@@ -9,6 +9,12 @@ export const dictionary = {
   nav: {
     language: "Language",
     logoAlt: "Thai Statement logo",
+    theme: {
+      label: "Theme",
+      system: "System",
+      light: "Light",
+      dark: "Dark",
+    },
   },
   footer: {
     processed:
@@ -22,7 +28,6 @@ export const dictionary = {
     subtitle:
       "Upload a digital PDF statement and download clean CSV or Excel files. No account required.",
     supportedBanks: "Supported banks",
-    bankLogoAlt: "{bank} logo",
     convertTitle: "Convert your statement",
     convertDescription:
       "Supports text-based PDFs up to 10 MB, including password-protected files. Scanned/image PDFs are not supported yet.",
@@ -73,6 +78,29 @@ export const dictionary = {
       },
     ],
   },
+  bankPage: {
+    home: "Home",
+    breadcrumb: "Breadcrumbs",
+    stepsTitle: "How to get your statement and convert it",
+    stepsNote: "Menu names can change when the bank updates its app.",
+    passwordTitle: "What is the PDF password?",
+    passwordPrivacy:
+      "The password is used in your browser to open the file. It is not sent or stored.",
+    sampleTitle: "Before and after",
+    sampleNote: "This example uses made-up transactions.",
+    samplePrinted: "In the bank's PDF",
+    sampleConverted: "In your spreadsheet",
+    layoutTitle: "How this bank's layout is handled",
+    faqTitle: "Common questions",
+    otherBanks: "Other banks",
+    independent:
+      "Thai Statement is an independent tool and is not affiliated with the bank.",
+  },
+  notFound: {
+    title: "Page not found",
+    body: "This page does not exist or has moved. You can still convert your statement from the home page.",
+    action: "Go to the converter",
+  },
   upload: {
     dropzone: "Drop your bank statement PDF here",
     dropzoneHint: "Digital PDFs from SCB, KBank, or KTB · Max 10 MB",
@@ -115,19 +143,27 @@ export const dictionary = {
     title: "Privacy Policy",
     metaDescription:
       "How Thai Statement handles your PDFs: processed in your browser, never stored, with no account required.",
-    updated: "Last updated: May 2026",
-    collectTitle: "What we collect",
+    updated: "Last updated: December 2026",
+    collectTitle: "Your statements",
     collectBody:
-      "We process your PDF in your browser to extract transactions. We do not store the PDF file or require an account.",
+      "Your PDF and its password are processed in your browser. They are not sent to our server or stored, and you do not need an account.",
     notTitle: "What we do not do",
     notSell: "We do not sell your data.",
     notAds: "We do not use your statements for advertising.",
-    notScanned: "We do not support scanned PDFs in the current version.",
-    limitsTitle: "Rate limits",
-    limitsBody: "Conversions are rate-limited per IP to prevent abuse.",
+    servicesTitle: "Other services on this site",
+    servicesAds:
+      "Google AdSense: Google and its partners may use cookies or similar technology to show and measure ads.",
+    servicesAdsLink: "How Google uses information from sites that use its services",
+    servicesFeedback:
+      "Feedback: the feedback form is provided by shipped.tools, which receives what you send through it. Do not include statements or account details.",
+    servicesHosting:
+      "Hosting: the site runs on Cloudflare, which handles technical data such as your IP address to deliver pages.",
+    storageTitle: "Saved preferences",
+    storageBody:
+      "We save your language choice in a cookie and your theme choice in your browser's local storage.",
     contactTitle: "Contact",
     contactBody:
-      "For privacy questions, contact the site operator through your deployment channel (e.g. GitHub issues on this project).",
+      "For privacy questions, use the Feedback link at the bottom of this page.",
   },
   terms: {
     title: "Terms of Use",

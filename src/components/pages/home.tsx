@@ -1,15 +1,16 @@
-import { UploadZone } from "@/components/upload-zone";
+import { ConverterCard } from "@/components/converter-card";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Card, CardContent } from "@/components/ui/card";
 import { SupportedBankBadges } from "@/components/supported-bank-badge";
+import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 
-export function HomeContent({ dict }: { dict: Dictionary }) {
+export function HomeContent({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   return (
     <div className="mx-auto max-w-3xl space-y-14 px-4 pb-16 pt-14 sm:pt-20">
       <section className="space-y-6 text-center">
@@ -25,19 +26,11 @@ export function HomeContent({ dict }: { dict: Dictionary }) {
           <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground/80">
             {dict.home.supportedBanks}
           </p>
-          <SupportedBankBadges bankLogoAlt={dict.home.bankLogoAlt} />
+          <SupportedBankBadges locale={locale} />
         </div>
       </section>
 
-      <Card className="border-border/60 bg-card/80 shadow-lg shadow-foreground/[0.03] ring-foreground/8 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle className="text-lg">{dict.home.convertTitle}</CardTitle>
-          <CardDescription>{dict.home.convertDescription}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <UploadZone dict={dict.upload} previewDict={dict.preview} />
-        </CardContent>
-      </Card>
+      <ConverterCard dict={dict} />
 
       <section className="grid gap-4 text-sm sm:grid-cols-3">
         <FeatureCard
@@ -54,18 +47,27 @@ export function HomeContent({ dict }: { dict: Dictionary }) {
         />
       </section>
 
-      <section className="space-y-6">
-        <h2 className="text-2xl font-semibold tracking-tight">
+      <section className="flex flex-col gap-6">
+        <h2 className="text-center text-2xl font-semibold tracking-tight">
           {dict.home.faqTitle}
         </h2>
-        <div className="divide-y divide-border/60">
-          {dict.home.faq.map(({ question, answer }) => (
-            <div key={question} className="space-y-2 py-5 first:pt-0 last:pb-0">
-              <h3 className="font-medium tracking-tight">{question}</h3>
-              <p className="leading-relaxed text-muted-foreground">{answer}</p>
-            </div>
-          ))}
-        </div>
+        <Card className="border-border/60 bg-card/80 py-1 ring-foreground/8 backdrop-blur-sm">
+          <CardContent>
+            {/* hiddenUntilFound keeps closed answers in the HTML for crawlers and find-in-page. */}
+            <Accordion hiddenUntilFound defaultValue={[0]}>
+              {dict.home.faq.map(({ question, answer }, index) => (
+                <AccordionItem key={question} value={index}>
+                  <AccordionTrigger className="items-center gap-4 py-4 text-base">
+                    {question}
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-4 text-base leading-relaxed text-muted-foreground">
+                    <p>{answer}</p>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </CardContent>
+        </Card>
       </section>
     </div>
   );

@@ -448,11 +448,14 @@ function parseKbankRowWithHeaderColumnMap(
       time = cell.text.trim();
       continue;
     }
-    if (/ชำระเงิน|โอนเงิน|รับเงิน|ฝาก/i.test(cell.text)) {
-      txnType = cell.text.trim();
+    // The type column sits left of the amount. Details can contain the same words.
+    if (cell.x < map.txnX) {
+      txnType = `${txnType} ${cell.text}`.trim();
       continue;
     }
+    // Details start within tolerance of the channel heading, so only the first cell is the channel.
     if (
+      !channel &&
       map.channelX !== undefined &&
       Math.abs(cell.x - map.channelX) <= COLUMN_X_TOLERANCE
     ) {
@@ -460,8 +463,9 @@ function parseKbankRowWithHeaderColumnMap(
       continue;
     }
     if (
-      map.descriptionX !== undefined &&
-      cell.x >= map.descriptionX - COLUMN_X_TOLERANCE
+      channel ||
+      (map.descriptionX !== undefined &&
+        cell.x >= map.descriptionX - COLUMN_X_TOLERANCE)
     ) {
       descriptionParts.push(cell.text);
     }

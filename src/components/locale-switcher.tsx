@@ -1,11 +1,9 @@
-"use client";
-
-
 import { localeNames, locales, type Locale } from "@/i18n/config";
 import { switchLocalePath } from "@/i18n/locale-path";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-
+const shortNames: Record<Locale, string> = { en: "EN", th: "ไทย" };
 
 type LocaleSwitcherProps = {
   locale: Locale;
@@ -14,28 +12,23 @@ type LocaleSwitcherProps = {
   className?: string;
 };
 
+/** Links to the other language only; the page itself shows the current one. */
 export function LocaleSwitcher({ locale, label, className, pathname }: LocaleSwitcherProps) {
-  return (
-    <div className={cn("flex items-center gap-1", className)}>
-      <span className="sr-only">{label}</span>
-      {locales.map((code) => (
-        <a
-          key={code}
-          href={switchLocalePath(pathname, code)}
-          onClick={() => {
-            document.cookie = `NEXT_LOCALE=${code};path=/;max-age=31536000;samesite=lax`;
-          }}
-          className={cn(
-            "rounded-md px-2 py-1 text-xs font-medium transition-colors",
-            code === locale
-              ? "bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted",
-          )}
-          aria-current={code === locale ? "true" : undefined}
-        >
-          {localeNames[code]}
-        </a>
-      ))}
-    </div>
-  );
+  return locales
+    .filter((code) => code !== locale)
+    .map((code) => (
+      <a
+        key={code}
+        href={switchLocalePath(pathname, code)}
+        hrefLang={code}
+        aria-label={`${label}: ${localeNames[code]}`}
+        title={localeNames[code]}
+        onClick={() => {
+          document.cookie = `NEXT_LOCALE=${code};path=/;max-age=31536000;samesite=lax`;
+        }}
+        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), className)}
+      >
+        <span lang={code}>{shortNames[code]}</span>
+      </a>
+    ));
 }

@@ -49,6 +49,7 @@
 }
 
 :root {
+  color-scheme: light;
   --hero-glow-inner: oklch(0.92 0 0);
   --hero-glow-mid: oklch(0.96 0 0);
   --hero-glow-outer: transparent;
@@ -88,6 +89,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --hero-glow-inner: oklch(0.32 0 0);
   --hero-glow-mid: oklch(0.22 0 0);
   --hero-glow-outer: transparent;

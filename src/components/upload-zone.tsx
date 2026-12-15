@@ -36,14 +36,15 @@ type ConvertMeta = {
 type UploadZoneProps = {
   dict: UploadDictionary;
   previewDict: PreviewDictionary;
+  defaultFormat?: FormatOption;
 };
 
-export function UploadZone({ dict, previewDict }: UploadZoneProps) {
+export function UploadZone({ dict, previewDict, defaultFormat = "csv" }: UploadZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const generation = useRef(0);
   const [file, setFile] = useState<File | null>(null);
   const [bank, setBank] = useState<BankOption>("auto");
-  const [format, setFormat] = useState<FormatOption>("csv");
+  const [format, setFormat] = useState<FormatOption>(defaultFormat);
   const [columnPreset, setColumnPreset] =
     useState<ColumnPresetOption>("withdrawal_deposit");
   const [password, setPassword] = useState("");
