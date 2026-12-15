@@ -2,9 +2,9 @@ import { PRODUCT_NAME } from "@/i18n/brand";
 
 export const dictionary = {
   meta: {
-    title: `${PRODUCT_NAME} — Convert Thai Bank PDFs to CSV & Excel`,
+    title: `Thai Bank Statement PDF to Excel & CSV | ${PRODUCT_NAME}`,
     description:
-      "Convert digital PDF bank statements from SCB, KBank, and KTB to CSV or Excel. Free, private, and no login required.",
+      "Convert SCB, KBank, and Krungthai (KTB) PDF bank statements to Excel or CSV. Free, no login, and your PDF is processed in your browser.",
   },
   nav: {
     language: "Language",
@@ -18,7 +18,7 @@ export const dictionary = {
     feedback: "Feedback",
   },
   home: {
-    title: "Thai bank statement converter",
+    title: "Convert Thai bank statement PDFs to Excel or CSV",
     subtitle:
       "Upload a digital PDF statement and download clean CSV or Excel files. No account required.",
     supportedBanks: "Supported banks",
@@ -34,6 +34,44 @@ export const dictionary = {
       "Date, description, withdrawal, deposit, balance, and reference.",
     featureBanksTitle: "Thai banks",
     featureBanksBody: "Auto-detects SCB, KBank, and KTB with manual override.",
+    faqTitle: "Frequently asked questions",
+    faq: [
+      {
+        question: "How do I convert a Thai bank statement PDF to Excel?",
+        answer:
+          "Add your PDF above, choose Excel (XLSX) as the download format, and select Download. You can preview the transactions first.",
+      },
+      {
+        question: "Which banks are supported?",
+        answer:
+          "Siam Commercial Bank (SCB), Kasikornbank (KBank), and Krungthai Bank (KTB). The bank is detected automatically, or you can choose it yourself.",
+      },
+      {
+        question: "Is my bank statement uploaded to a server?",
+        answer:
+          "No. Your PDF is read and converted in your browser, and the file is never stored.",
+      },
+      {
+        question: "Can I convert a password-protected statement?",
+        answer:
+          "Yes. Enter the PDF password when asked. It is used only to open the file and is not stored.",
+      },
+      {
+        question: "Can I convert a scanned statement or a photo?",
+        answer:
+          "Not yet. The PDF must contain selectable text, like the digital statements issued by your bank.",
+      },
+      {
+        question: "What will the Excel or CSV file contain?",
+        answer:
+          "Date, description, withdrawal, deposit, balance, and reference. You can also combine withdrawals and deposits into a single +/− amount column. Always check the result against your original statement.",
+      },
+      {
+        question: "Is there a file size or page limit?",
+        answer:
+          "Each PDF can be up to 10 MB and 20 pages. The converter is free and needs no account.",
+      },
+    ],
   },
   upload: {
     dropzone: "Drop your bank statement PDF here",

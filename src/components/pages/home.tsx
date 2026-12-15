@@ -53,6 +53,20 @@ export function HomeContent({ dict }: { dict: Dictionary }) {
           body={dict.home.featureBanksBody}
         />
       </section>
+
+      <section className="space-y-6">
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {dict.home.faqTitle}
+        </h2>
+        <div className="divide-y divide-border/60">
+          {dict.home.faq.map(({ question, answer }) => (
+            <div key={question} className="space-y-2 py-5 first:pt-0 last:pb-0">
+              <h3 className="font-medium tracking-tight">{question}</h3>
+              <p className="leading-relaxed text-muted-foreground">{answer}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
